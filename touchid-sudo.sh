@@ -11,7 +11,7 @@ set -euo pipefail
 # console (so Intune's agent log still captures everything).
 LOG_DIR="/var/log/intune"
 mkdir -p "$LOG_DIR"
-LOG_FILE="${LOG_DIR}/touchid_sudo.log"
+LOG_FILE="${LOG_DIR}/touchid-sudo.log"
 
 # Redirect stdout & stderr through tee so every line hits both
 # the console (fd 1/2 as Intune sees them) and the log file.

@@ -15,7 +15,7 @@ Shell scripts for automated macOS workstation setup, deployed via [Microsoft Int
   - [business-apps.sh](#business-appssh)
   - [dev-tools.sh](#dev-toolssh)
   - [docker-config.sh](#docker-configsh)
-  - [touchid_sudo.sh](#touchid_sudosh)
+  - [touchid-sudo.sh](#touchid-sudosh)
   - [log-rotation.sh](#log-rotationsh)
 - [Execution Order](#execution-order)
 - [Logging](#logging)
@@ -33,7 +33,7 @@ Scripts are composed into profiles using Intune's assignment groups. A business 
 
 | Profile | Scripts Deployed |
 |---------|-----------------|
-| **Business** | `homebrew.sh` &#8594; `business-apps.sh` + `touchid_sudo.sh` + `log-rotation.sh` |
+| **Business** | `homebrew.sh` &#8594; `business-apps.sh` + `touchid-sudo.sh` + `log-rotation.sh` |
 | **Developer** | Everything in Business + `dev-tools.sh` &#8594; `docker-config.sh` |
 
 ### Business Workstation
@@ -80,7 +80,7 @@ Adds development-specific tools on top of the business baseline — IDEs, AI cod
 │  ┌─────────────────────────────────────────────────────┐ │
 │  │  Phase 1 — Foundation (root)                        │ │
 │  │  ┌──────────────┐  ┌────────────────────────┐      │ │
-│  │  │ homebrew.sh  │  │ touchid_sudo.sh        │      │ │
+│  │  │ homebrew.sh  │  │ touchid-sudo.sh        │      │ │
 │  │  │ Xcode CLT +  │  │ Enable Touch ID        │      │ │
 │  │  │ Homebrew     │  │ for sudo               │      │ │
 │  │  └──────┬───────┘  └────────────────────────┘      │ │
@@ -161,10 +161,10 @@ Performs privileged post-install configuration for Docker Desktop so that the us
 3. Installs Docker's privileged networking helper (`com.docker.vmnetd`) and its launchd plist, then loads the daemon. This eliminates the `osascript` password prompt Docker would otherwise show on first launch.
 4. Compares the installed helper binary to the current Docker version and skips if already up to date.
 
-### `touchid_sudo.sh`
+### `touchid-sudo.sh`
 
 **Runs as:** root
-**Logs to:** `/var/log/intune/touchid_sudo.log`
+**Logs to:** `/var/log/intune/touchid-sudo.log`
 
 Enables Touch ID authentication for `sudo` commands in the terminal.
 
@@ -197,7 +197,7 @@ Deploys a `newsyslog` configuration to automatically rotate all Intune script lo
 |-------|--------|------------|-----------|
 | 1 | `homebrew.sh` | — | root |
 | 2 | `business-apps.sh` | `homebrew.sh` | user |
-| — | `touchid_sudo.sh` | none (independent) | root |
+| — | `touchid-sudo.sh` | none (independent) | root |
 | — | `log-rotation.sh` | none (independent) | root |
 
 ### Developer Workstation
@@ -208,10 +208,10 @@ Deploys a `newsyslog` configuration to automatically rotate all Intune script lo
 | 2 | `business-apps.sh` | `homebrew.sh` | user |
 | 3 | `dev-tools.sh` | `homebrew.sh` | user |
 | 4 | `docker-config.sh` | `dev-tools.sh` (installs Docker) | root |
-| — | `touchid_sudo.sh` | none (independent) | root |
+| — | `touchid-sudo.sh` | none (independent) | root |
 | — | `log-rotation.sh` | none (independent) | root |
 
-`touchid_sudo.sh` and `log-rotation.sh` have no dependencies on the other scripts and can run at any point.
+`touchid-sudo.sh` and `log-rotation.sh` have no dependencies on the other scripts and can run at any point.
 
 ## Logging
 
@@ -228,7 +228,7 @@ Every script follows a consistent logging pattern:
 |--------|----------|
 | `homebrew.sh` | `/var/log/intune/homebrew.log` |
 | `docker-config.sh` | `/var/log/intune/docker-config.log` |
-| `touchid_sudo.sh` | `/var/log/intune/touchid_sudo.log` |
+| `touchid-sudo.sh` | `/var/log/intune/touchid-sudo.log` |
 | `log-rotation.sh` | `/var/log/intune/log-rotation.log` |
 | `business-apps.sh` | `~/Library/Logs/intune/business-apps.log` |
 | `dev-tools.sh` | `~/Library/Logs/intune/dev-tools.log` |
